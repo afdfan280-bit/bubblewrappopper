@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Bubble Wrap</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f8ff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .instructions {
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        #bubble-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            gap: 10px;
+            max-width: 800px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .bubble {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #e6f7ff, #99d6ff);
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1), 0 2px 5px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: rgba(0, 0, 0, 0.2);
+        }
+
+        .bubble:hover {
+            transform: scale(1.05);
+        }
+
+        .bubble.popped {
+            background: radial-gradient(circle at 30% 30%, #f0f0f0, #d0d0d0);
+            transform: scale(0.9);
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 5px;
+        }
+
+        .control-group label {
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        select, button {
+            padding: 8px 12px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        .stats {
+            margin-top: 15px;
+            color: #2c3e50;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .pattern-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .pattern-btn {
+            padding: 5px 10px;
+            font-size: 12px;
+            background-color: #9b59b6;
+        }
+
+        .pattern-btn:hover {
+            background-color: #8e44ad;
+        }
+
+        .settings-panel {
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .settings-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #2ecc71;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            opacity: 1;
+        }
+
+        @media (max-width: 600px) {
+            .settings-row {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .control-group {
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Digital Bubble Wrap</h1>
+    <p class="instructions">Click on the bubbles to pop them!</p>
+    
+    <div class="settings-panel">
+        <div class="settings-row">
+            <div class="control-group">
+                <label for="sound-select">Pop Sound:</label>
+                <select id="sound-select">
+                    <option value="pop">Classic Pop</option>
+                    <option value="click">Click</option>
+                    <option value="boing">Boing</option>
+                    <option value="ding">Ding</option>
+                    <option value="whoosh">Whoosh</option>
+                    <option value="random">Random Sounds</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <label for="size-select">Bubble Size:</label>
+                <select id="size-select">
+                    <option value="small">Small</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="large">Large</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <label for="color-select">Bubble Color:</label>
+                <select id="color-select">
+                    <option value="blue" selected>Blue</option>
+                    <option value="pink">Pink</option>
+                    <option value="green">Green</option>
+                    <option value="purple">Purple</option>
+                    <option value="rainbow">Rainbow</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="settings-row">
+            <div class="control-group">
+                <label>Pre-set Patterns:</label>
+                <div class="pattern-buttons">
+                    <button class="pattern-btn" data-pattern="smiley">Smiley</button>
+                    <button class="pattern-btn" data-pattern="heart">Heart</button>
+                    <button class="pattern-btn" data-pattern="checkerboard">Checkerboard</button>
+                    <button class="pattern-btn" data-pattern="random">Random</button>
+                    <button class="pattern-btn" data-pattern="border">Border</button>
+                    <button class="pattern-btn" data-pattern="cross">Cross</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="bubble-container"></div>
+    
+    <div class="controls">
+        <button id="reset-btn">Reset All Bubbles</button>
+        <button id="add-row-btn">Add Row</button>
+        <button id="auto-pop-btn">Auto Pop</button>
+        <button id="unpop-all-btn">Unpop All</button>
+    </div>
+    
+    <div class="stats">
+        Bubbles popped: <span id="pop-count">0</span> | 
+        Total bubbles: <span id="total-count">0</span> | 
+        Pop streak: <span id="streak-count">0</span>
+    </div>
+    
+    <div id="notification" class="notification"></div>
+
+    <script>
+        // Create audio context for pop sounds
+        const audioContext = new (window.AudioContext || window.webkitAudioContext());
+        
+        // Sound presets
+        const soundPresets = {
+            pop: () => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(150, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.2);
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.2);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.2);
+            },
+            click: () => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.type = 'square';
+                oscillator.frequency.setValueAtTime(1000, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.1);
+                
+                gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.1);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.1);
+            },
+            boing: () => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(400, audioContext.currentTime + 0.1);
+                oscillator.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + 0.2);
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.3);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+            },
+            ding: () => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.5);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            },
+            whoosh: () => {
+                const bufferSize = audioContext.sampleRate * 0.3;
+                const noiseBuffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+                const output = noiseBuffer.getChannelData(0);
+                
+                for (let i = 0; i < bufferSize; i++) {
+                    output[i] = Math.random() * 2 - 1;
+                }
+                
+                const noise = audioContext.createBufferSource();
+                noise.buffer = noiseBuffer;
+                
+                const filter = audioContext.createBiquadFilter();
+                filter.type = 'highpass';
+                filter.frequency.setValueAtTime(1000, audioContext.currentTime);
+                filter.frequency.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.3);
+                
+                const gainNode = audioContext.createGain();
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.3);
+                
+                noise.connect(filter);
+                filter.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                noise.start(audioContext.currentTime);
+            }
+        };
+        
+        // Color presets
+        const colorPresets = {
+            blue: 'radial-gradient(circle at 30% 30%, #e6f7ff, #99d6ff)',
+            pink: 'radial-gradient(circle at 30% 30%, #ffe6f0, #ff99cc)',
+            green: 'radial-gradient(circle at 30% 30%, #e6ffe6, #99cc99)',
+            purple: 'radial-gradient(circle at 30% 30%, #f0e6ff, #cc99ff)',
+            rainbow: null // Will be handled specially
+        };
+        
+        // Size presets
+        const sizePresets = {
+            small: { width: 40, height: 40 },
+            medium: { width: 60, height: 60 },
+            large: { width: 80, height: 80 }
+        };
+        
+        // Initialize variables
+        let popCount = 0;
+        let streakCount = 0;
+        let currentSound = 'pop';
+        let currentSize = 'medium';
+        let currentColor = 'blue';
+        let autoPopping = false;
+        const bubbleContainer = document.getElementById('bubble-container');
+        const popCountElement = document.getElementById('pop-count');
+        const totalCountElement = document.getElementById('total-count');
+        const streakCountElement = document.getElementById('streak-count');
+        const resetButton = document.getElementById('reset-btn');
+        const addRowButton = document.getElementById('add-row-btn');
+        const autoPopButton = document.getElementById('auto-pop-btn');
+        const unpopAllButton = document.getElementById('unpop-all-btn');
+        const soundSelect = document.getElementById('sound-select');
+        const sizeSelect = document.getElementById('size-select');
+        const colorSelect = document.getElementById('color-select');
+        const notification = document.getElementById('notification');
+        const patternButtons = document.querySelectorAll('.pattern-btn');
+        
+        // Function to show notification
+        function showNotification(message, duration = 2000) {
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, duration);
+        }
+        
+        // Function to create pop sound
+        function createPopSound() {
+            if (currentSound === 'random') {
+                const sounds = Object.keys(soundPresets).filter(sound => sound !== 'random');
+                const randomSound = sounds[Math.floor(Math.random() * sounds.length)];
+                soundPresets[randomSound]();
+            } else {
+                soundPresets[currentSound]();
+            }
+        }
+        
+        // Function to create bubbles
+        function createBubbles(count = 50) {
+            const size = sizePresets[currentSize];
+            
+            for (let i = 0; i < count; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                bubble.dataset.popped = 'false';
+                bubble.dataset.index = bubbleContainer.children.length;
+                
+                // Set size
+                bubble.style.width = `${size.width}px`;
+                bubble.style.height = `${size.height}px`;
+                
+                // Set color
+                if (currentColor === 'rainbow') {
+                    const hue = Math.floor(Math.random() * 360);
+                    bubble.style.background = `radial-gradient(circle at 30% 30%, hsl(${hue}, 80%, 90%), hsl(${hue}, 80%, 60%))`;
+                } else {
+                    bubble.style.background = colorPresets[currentColor];
+                }
+                
+                // Add click event to bubble
+                bubble.addEventListener('click', function() {
+                    if (this.dataset.popped === 'false') {
+                        this.dataset.popped = 'true';
+                        this.classList.add('popped');
+                        popCount++;
+                        streakCount++;
+                        popCountElement.textContent = popCount;
+                        streakCountElement.textContent = streakCount;
+                        createPopSound();
+                        
+                        // Auto-reset after a delay if all bubbles are popped
+                        setTimeout(() => {
+                            checkAllPopped();
+                        }, 300);
+                    } else {
+                        // Unpop the bubble if clicked again
+                        this.dataset.popped = 'false';
+                        this.classList.remove('popped');
+                        popCount--;
+                        streakCount = 0;
+                        popCountElement.textContent = popCount;
+                        streakCountElement.textContent = streakCount;
+                    }
+                });
+                
+                bubbleContainer.appendChild(bubble);
+            }
+            
+            totalCountElement.textContent = bubbleContainer.children.length;
+        }
+        
+        // Check if all bubbles are popped
+        function checkAllPopped() {
+            const bubbles = document.querySelectorAll('.bubble');
+            const allPopped = Array.from(bubbles).every(bubble => bubble.dataset.popped === 'true');
+            
+            if (allPopped) {
+                showNotification('All bubbles popped! Great job!');
+                
+                setTimeout(() => {
+                    if (confirm('All bubbles popped! Create a new sheet?')) {
+                        resetBubbles();
+                    }
+                }, 500);
+            }
+        }
+        
+        // Reset all bubbles
+        function resetBubbles() {
+            const bubbles = document.querySelectorAll('.bubble');
+            bubbles.forEach(bubble => {
+                bubble.dataset.popped = 'false';
+                bubble.classList.remove('popped');
+            });
+            popCount = 0;
+            streakCount = 0;
+            popCountElement.textContent = popCount;
+            streakCountElement.textContent = streakCount;
+            showNotification('Bubbles reset!');
+        }
+        
+        // Unpop all bubbles
+        function unpopAllBubbles() {
+            const bubbles = document.querySelectorAll('.bubble');
+            let unpoppedCount = 0;
+            
+            bubbles.forEach(bubble => {
+                if (bubble.dataset.popped === 'true') {
+                    bubble.dataset.popped = 'false';
+                    bubble.classList.remove('popped');
+                    unpoppedCount++;
+                }
+            });
+            
+            popCount -= unpoppedCount;
+            streakCount = 0;
+            popCountElement.textContent = popCount;
+            streakCountElement.textContent = streakCount;
+            showNotification(`Unpopped ${unpoppedCount} bubbles!`);
+        }
+        
+        // Add a new row of bubbles
+        function addRow() {
+            createBubbles(10);
+            showNotification('Added a new row of bubbles!');
+        }
+        
+        // Auto pop bubbles
+        function autoPopBubbles() {
+            if (autoPopping) {
+                autoPopping = false;
+                autoPopButton.textContent = 'Auto Pop';
+                showNotification('Auto pop stopped!');
+                return;
+            }
+            
+            autoPopping = true;
+            autoPopButton.textContent = 'Stop Auto Pop';
+            showNotification('Auto pop started!');
+            
+            const unpoppedBubbles = Array.from(document.querySelectorAll('.bubble')).filter(bubble => bubble.dataset.popped === 'false');
+            
+            if (unpoppedBubbles.length === 0) {
+                autoPopping = false;
+                autoPopButton.textContent = 'Auto Pop';
+                showNotification('No bubbles to pop!');
+                return;
+            }
+            
+            const popInterval = setInterval(() => {
+                if (!autoPopping || unpoppedBubbles.length === 0) {
+                    clearInterval(popInterval);
+                    if (unpoppedBubbles.length === 0) {
+                        autoPopping = false;
+                        autoPopButton.textContent = 'Auto Pop';
+                        checkAllPopped();
+                    }
+                    return;
+                }
+                
+                const randomIndex = Math.floor(Math.random() * unpoppedBubbles.length);
+                const bubble = unpoppedBubbles[randomIndex];
+                
+                bubble.click();
+                unpoppedBubbles.splice(randomIndex, 1);
+            }, 100);
+        }
+        
+        // Apply patterns
+        function applyPattern(pattern) {
+            resetBubbles();
+            const bubbles = document.querySelectorAll('.bubble');
+            const containerWidth = bubbleContainer.offsetWidth;
+            const bubbleSize = parseInt(window.getComputedStyle(bubbles[0]).width);
+            const bubblesPerRow = Math.floor(containerWidth / (bubbleSize + 10));
+            
+            switch(pattern) {
+                case 'smiley':
+                    // Create a smiley face pattern
+                    const smileyPattern = [
+                        [0,0,1,1,1,0,0],
+                        [0,1,0,0,0,1,0],
+                        [1,0,1,0,1,0,1],
+                        [1,0,0,0,0,0,1],
+                        [1,0,1,1,1,0,1],
+                        [0,1,0,0,0,1,0],
+                        [0,0,1,1,1,0,0]
+                    ];
+                    
+                    const smileyStartRow = Math.floor(bubbles.length / bubblesPerRow / 2) - 3;
+                    const smileyStartCol = Math.floor(bubblesPerRow / 2) - 3;
+                    
+                    for (let r = 0; r < smileyPattern.length; r++) {
+                        for (let c = 0; c < smileyPattern[r].length; c++) {
+                            if (smileyPattern[r][c] === 1) {
+                                const index = (smileyStartRow + r) * bubblesPerRow + (smileyStartCol + c);
+                                if (index >= 0 && index < bubbles.length) {
+                                    setTimeout(() => bubbles[index].click(), (r * smileyPattern[r].length + c) * 50);
+                                }
+                            }
+                        }
+                    }
+                    showNotification('Smiley pattern applied!');
+                    break;
+                    
+                case 'heart':
+                    // Create a heart pattern
+                    const heartPattern = [
+                        [0,1,1,0,0,1,1,0],
+                        [1,1,1,1,1,1,1,1],
+                        [1,1,1,1,1,1,1,1],
+                        [1,1,1,1,1,1,1,1],
+                        [0,1,1,1,1,1,1,0],
+                        [0,0,1,1,1,1,0,0],
+                        [0,0,0,1,1,0,0,0],
+                        [0,0,0,0,0,0,0,0]
+                    ];
+                    
+                    const heartStartRow = Math.floor(bubbles.length / bubblesPerRow / 2) - 4;
+                    const heartStartCol = Math.floor(bubblesPerRow / 2) - 4;
+                    
+                    for (let r = 0; r < heartPattern.length; r++) {
+                        for (let c = 0; c < heartPattern[r].length; c++) {
+                            if (heartPattern[r][c] === 1) {
+                                const index = (heartStartRow + r) * bubblesPerRow + (heartStartCol + c);
+                                if (index >= 0 && index < bubbles.length) {
+                                    setTimeout(() => bubbles[index].click(), (r * heartPattern[r].length + c) * 50);
+                                }
+                            }
+                        }
+                    }
+                    showNotification('Heart pattern applied!');
+                    break;
+                    
+                case 'checkerboard':
+                    // Create a checkerboard pattern
+                    for (let i = 0; i < bubbles.length; i++) {
+                        const row = Math.floor(i / bubblesPerRow);
+                        const col = i % bubblesPerRow;
+                        
+                        if ((row + col) % 2 === 0) {
+                            setTimeout(() => bubbles[i].click(), i * 20);
+                        }
+                    }
+                    showNotification('Checkerboard pattern applied!');
+                    break;
+                    
+                case 'random':
+                    // Create a random pattern
+                    const randomCount = Math.floor(bubbles.length * 0.3); // Pop 30% of bubbles randomly
+                    const indicesToPop = [];
+                    
+                    while (indicesToPop.length < randomCount) {
+                        const randomIndex = Math.floor(Math.random() * bubbles.length);
+                        if (!indicesToPop.includes(randomIndex)) {
+                            indicesToPop.push(randomIndex);
+                        }
+                    }
+                    
+                    indicesToPop.forEach((index, i) => {
+                        setTimeout(() => bubbles[index].click(), i * 50);
+                    });
+                    showNotification('Random pattern applied!');
+                    break;
+                    
+                case 'border':
+                    // Create a border pattern
+                    const rows = Math.ceil(bubbles.length / bubblesPerRow);
+                    
+                    // Top and bottom borders
+                    for (let c = 0; c < bubblesPerRow; c++) {
+                        setTimeout(() => bubbles[c].click(), c * 30); // Top
+                        if (rows > 1) {
+                            setTimeout(() => bubbles[(rows - 1) * bubblesPerRow + c].click(), (bubblesPerRow + c) * 30); // Bottom
+                        }
+                    }
+                    
+                    // Left and right borders
+                    for (let r = 1; r < rows - 1; r++) {
+                        setTimeout(() => bubbles[r * bubblesPerRow].click(), (bubblesPerRow * 2 + r) * 30); // Left
+                        if (bubblesPerRow > 1) {
+                            setTimeout(() => bubbles[r * bubblesPerRow + bubblesPerRow - 1].click(), (bubblesPerRow * 2 + rows + r) * 30); // Right
+                        }
+                    }
+                    showNotification('Border pattern applied!');
+                    break;
+                    
+                case 'cross':
+                    // Create a cross pattern
+                    const crossRows = Math.ceil(bubbles.length / bubblesPerRow);
+                    const centerCol = Math.floor(bubblesPerRow / 2);
+                    const centerRow = Math.floor(crossRows / 2);
+                    
+                    // Vertical line
+                    for (let r = 0; r < crossRows; r++) {
+                        setTimeout(() => bubbles[r * bubblesPerRow + centerCol].click(), r * 30);
+                    }
+                    
+                    // Horizontal line
+                    for (let c = 0; c < bubblesPerRow; c++) {
+                        if (c !== centerCol) { // Skip the center bubble since it's already popped
+                            setTimeout(() => bubbles[centerRow * bubblesPerRow + c].click(), (crossRows + c) * 30);
+                        }
+                    }
+                    showNotification('Cross pattern applied!');
+                    break;
+            }
+        }
+        
+        // Event listeners
+        resetButton.addEventListener('click', resetBubbles);
+        addRowButton.addEventListener('click', addRow);
+        autoPopButton.addEventListener('click', autoPopBubbles);
+        unpopAllButton.addEventListener('click', unpopAllBubbles);
+        
+        soundSelect.addEventListener('change', function() {
+            currentSound = this.value;
+            showNotification(`Sound changed to: ${currentSound}`);
+        });
+        
+        sizeSelect.addEventListener('change', function() {
+            currentSize = this.value;
+            const size = sizePresets[currentSize];
+            
+            document.querySelectorAll('.bubble').forEach(bubble => {
+                bubble.style.width = `${size.width}px`;
+                bubble.style.height = `${size.height}px`;
+            });
+            
+            showNotification(`Size changed to: ${currentSize}`);
+        });
+        
+        colorSelect.addEventListener('change', function() {
+            currentColor = this.value;
+            
+            document.querySelectorAll('.bubble').forEach(bubble => {
+                if (currentColor === 'rainbow') {
+                    const hue = Math.floor(Math.random() * 360);
+                    bubble.style.background = `radial-gradient(circle at 30% 30%, hsl(${hue}, 80%, 90%), hsl(${hue}, 80%, 60%))`;
+                } else {
+                    bubble.style.background = colorPresets[currentColor];
+                }
+            });
+            
+            showNotification(`Color changed to: ${currentColor}`);
+        });
+        
+        patternButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                applyPattern(this.dataset.pattern);
+            });
+        });
+        
+        // Initialize bubbles
+        createBubbles();
+    </script>
+</body>
+</html>
